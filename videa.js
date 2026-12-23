@@ -24,10 +24,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!steps.length || !introScreen || !phonePlayers.length) return;
 
+    const reelSteps = steps.filter(step => step.dataset.scene === "reel");
+    const totalReels = reelSteps.length;
+    let activeIndex = -1;
+    let activePhoneVideo = null;
+    let isMuted = true;
+
     /*
-       Scroll snapping is enabled only while the visitor is inside the Reels story.
-       This keeps each text card aligned to a full-screen stop without affecting
-       the hero, promo videos, or contact section.
+       Scroll snapping stays active between the intro and the Reels.
+       Once the last Reel is active, snapping is disabled so the visitor can
+       continue naturally to the promo section without being pulled back.
+       Scrolling back to an earlier Reel automatically enables snapping again.
     */
     let snapUpdateQueued = false;
     function updateStorySnapState() {
@@ -38,8 +45,11 @@ document.addEventListener("DOMContentLoaded", function () {
             const rect = storySection.getBoundingClientRect();
             const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
             const insideStory = rect.top <= viewportHeight * 0.52 && rect.bottom >= viewportHeight * 0.48;
+            const lastReelIndex = reelSteps.length ? steps.indexOf(reelSteps[reelSteps.length - 1]) : -1;
+            const lastReelIsActive = activeIndex === lastReelIndex;
+            const shouldSnap = insideStory && !lastReelIsActive;
 
-            document.documentElement.classList.toggle("video-story-snap-active", insideStory);
+            document.documentElement.classList.toggle("video-story-snap-active", shouldSnap);
             snapUpdateQueued = false;
         });
     }
@@ -47,13 +57,6 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("scroll", updateStorySnapState, { passive: true });
     window.addEventListener("resize", updateStorySnapState);
     updateStorySnapState();
-
-    let activeIndex = -1;
-    let activePhoneVideo = null;
-    let isMuted = true;
-
-    const reelSteps = steps.filter(step => step.dataset.scene === "reel");
-    const totalReels = reelSteps.length;
 
     /* Úvodní video: zdroj je v href skrytého odkazu, aby se upravovala URL na jednom místě. */
     if (heroVideo && heroVideoLink && heroVideoLink.getAttribute("href")) {
@@ -165,6 +168,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (index < 0 || index >= steps.length || index === activeIndex) return;
 
         activeIndex = index;
+        updateStorySnapState();
         steps.forEach((step, stepIndex) => {
             step.classList.toggle("is-active", stepIndex === index);
         });
