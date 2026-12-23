@@ -20,8 +20,33 @@ document.addEventListener("DOMContentLoaded", function () {
     const phoneFrame = document.getElementById("iphoneFrame");
     const heroVideo = document.getElementById("videoHeroBackground");
     const heroVideoLink = document.getElementById("heroVideoLink");
+    const storySection = document.getElementById("video-story");
 
     if (!steps.length || !introScreen || !phonePlayers.length) return;
+
+    /*
+       Scroll snapping is enabled only while the visitor is inside the Reels story.
+       This keeps each text card aligned to a full-screen stop without affecting
+       the hero, promo videos, or contact section.
+    */
+    let snapUpdateQueued = false;
+    function updateStorySnapState() {
+        if (!storySection || snapUpdateQueued) return;
+        snapUpdateQueued = true;
+
+        window.requestAnimationFrame(() => {
+            const rect = storySection.getBoundingClientRect();
+            const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+            const insideStory = rect.top <= viewportHeight * 0.52 && rect.bottom >= viewportHeight * 0.48;
+
+            document.documentElement.classList.toggle("video-story-snap-active", insideStory);
+            snapUpdateQueued = false;
+        });
+    }
+
+    window.addEventListener("scroll", updateStorySnapState, { passive: true });
+    window.addEventListener("resize", updateStorySnapState);
+    updateStorySnapState();
 
     let activeIndex = -1;
     let activePhoneVideo = null;
