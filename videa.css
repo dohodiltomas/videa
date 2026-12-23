@@ -243,28 +243,28 @@
 .promo-card-art::after { background: linear-gradient(180deg, rgba(0,0,0,.12), transparent 45%, rgba(0,0,0,.42)); }
 .promo-art-hody-one::before {
     /* Vyměň cestu za vlastní náhledový obrázek. */
-    background-image: url("assets/nahled-01.jpg");
+    background-image: url("https://img43.rajce.idnes.cz/d4302/19/19864/19864657_681ea3faf3f983f24a2ae4b5e2a65928/images/Obrazek3.jpg?ver=0");
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
 }
 .promo-art-hody-two::before {
     /* Vyměň cestu za vlastní náhledový obrázek. */
-    background-image: url("assets/nahled-02.jpg");
+    background-image: url("https://img43.rajce.idnes.cz/d4302/19/19864/19864657_681ea3faf3f983f24a2ae4b5e2a65928/images/Obrazek4.jpg?ver=0");
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
 }
 .promo-art-offroad::before {
     /* Vyměň cestu za vlastní náhledový obrázek. */
-    background-image: url("assets/nahled-03.jpg");
+    background-image: url("https://img43.rajce.idnes.cz/d4302/19/19864/19864657_681ea3faf3f983f24a2ae4b5e2a65928/images/Obrazek.jpg?ver=0");
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
 }
 .promo-art-concert::before {
     /* Vyměň cestu za vlastní náhledový obrázek. */
-    background-image: url("assets/nahled-04.jpg");
+    background-image: url("https://img43.rajce.idnes.cz/d4302/19/19864/19864657_681ea3faf3f983f24a2ae4b5e2a65928/images/Obrazek2.jpg?ver=0");
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
