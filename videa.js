@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const introScreen = document.getElementById("phoneIntro");
     const phonePlayers = Array.from(document.querySelectorAll(".phone-reel-video"));
     const phoneTitle = document.getElementById("phoneCurrentTitle");
+    const captionTitles = Array.from(document.querySelectorAll(".phone-current-title"));
     const phoneCount = document.getElementById("phoneCurrentCount");
     const progressFill = document.getElementById("phoneProgressFill");
     const errorBox = document.getElementById("phonePlayerError");
@@ -30,20 +31,31 @@ document.addEventListener("DOMContentLoaded", function () {
     let isMuted = true;
 
     /*
-       Snap je zapnutý jen při aktivním Reelu 1–3.
-       Startovní krok z hero a poslední Reel mají volný odchod.
-       Když se návštěvník vrátí zpět z Reelu 4, snap se znovu zapne.
+       Intro používá mírný proximity snap, aby se první obrazovka telefonu
+       při vstupu do story sekce přirozeně zarovnala, ale šlo snadno odscrollovat
+       zpět na hero. Reels 1–3 používají pevnější mandatory snap.
+       Poslední Reel zůstává volný pro plynulý odchod k promo videím.
     */
     function updateStorySnapState(step) {
+        const isIntro = step && step.dataset.scene === "intro";
         const isReel = step && step.dataset.scene === "reel";
         const reelNumber = isReel ? Number(step.dataset.reel) : 0;
-        const shouldSnap = isReel && reelNumber > 0 && reelNumber < totalReels;
 
-        document.documentElement.classList.toggle("video-story-snap-active", shouldSnap);
+        const softSnap = Boolean(isIntro);
+        const strongSnap = Boolean(isReel && reelNumber > 0 && reelNumber < totalReels);
+
+        document.documentElement.classList.toggle("video-story-snap-soft-active", softSnap);
+        document.documentElement.classList.toggle("video-story-snap-active", strongSnap);
     }
 
-    // Zajistí, že se při načtení stránky nepřenese stav snapu z jiné navigace.
-    document.documentElement.classList.remove("video-story-snap-active");
+    // Při načtení stránky se odstraní případný snap stav z předchozí navigace.
+    document.documentElement.classList.remove("video-story-snap-active", "video-story-snap-soft-active");
+
+    function updateCaptionTitles(title) {
+        captionTitles.forEach(element => {
+            element.textContent = title;
+        });
+    }
 
     /* Úvodní video: zdroj je v href skrytého odkazu, aby se upravovala URL na jednom místě. */
     if (heroVideo && heroVideoLink && heroVideoLink.getAttribute("href")) {
@@ -56,7 +68,6 @@ document.addEventListener("DOMContentLoaded", function () {
     /*
        Všechna reels se začnou načítat hned po otevření stránky.
        Každé video má vlastní video element, takže už při scrollování nemusíme měnit src.
-       Pro skutečně plynulé přepínání doporučuji MP4 předem rozumně zkomprimovat.
     */
     reelSteps.forEach((step, index) => {
         const reelNumber = Number(step.dataset.reel || index + 1);
@@ -70,11 +81,11 @@ document.addEventListener("DOMContentLoaded", function () {
         player.load();
 
         player.addEventListener("error", function () {
-            if (player === activePhoneVideo) errorBox.hidden = false;
+            if (player === activePhoneVideo && errorBox) errorBox.hidden = false;
         });
 
         player.addEventListener("playing", function () {
-            if (player === activePhoneVideo) errorBox.hidden = true;
+            if (player === activePhoneVideo && errorBox) errorBox.hidden = true;
         });
     });
 
@@ -87,13 +98,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const progress = totalReels ? (reelNumber / totalReels) * 100 : 0;
-        progressFill.style.width = `${progress}%`;
-        phoneCount.textContent = `${String(reelNumber).padStart(2, "0")} / ${String(totalReels).padStart(2, "0")}`;
+        if (progressFill) progressFill.style.width = `${progress}%`;
+        if (phoneCount) {
+            phoneCount.textContent = `${String(reelNumber).padStart(2, "0")} / ${String(totalReels).padStart(2, "0")}`;
+        }
     }
 
     function resetSoundButton() {
         isMuted = true;
         if (activePhoneVideo) activePhoneVideo.muted = true;
+        if (!soundButton) return;
+
         soundButton.hidden = true;
         soundButton.setAttribute("aria-label", "Zapnout zvuk videa");
         soundButton.setAttribute("aria-pressed", "false");
@@ -112,26 +127,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function showIntro() {
         pausePhoneVideos();
-        errorBox.hidden = true;
+        if (errorBox) errorBox.hidden = true;
         introScreen.classList.remove("is-leaving");
         introScreen.classList.add("is-active");
-        phoneTitle.textContent = "Vstup do video světa";
+
+        const title = "Vstup do video světa";
+        if (phoneTitle) phoneTitle.textContent = title;
+        updateCaptionTitles(title);
     }
 
     function showReel(step) {
         const reelNumber = Number(step.dataset.reel);
         const heading = step.querySelector("h2");
         const selectedVideo = phonePlayers.find(video => Number(video.dataset.reelPlayer) === reelNumber);
+        const title = heading ? heading.textContent.replace(/\s+/g, " ").trim() : `Video ${reelNumber}`;
 
         introScreen.classList.remove("is-active");
         introScreen.classList.add("is-leaving");
         pausePhoneVideos();
 
-        phoneTitle.textContent = heading ? heading.textContent.replace(/\s+/g, " ").trim() : `Video ${reelNumber}`;
-        errorBox.hidden = true;
+        if (phoneTitle) phoneTitle.textContent = title;
+        updateCaptionTitles(title);
+        if (errorBox) errorBox.hidden = true;
 
         if (!selectedVideo || !selectedVideo.src) {
-            errorBox.hidden = false;
+            if (errorBox) errorBox.hidden = false;
             return;
         }
 
@@ -140,7 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
         selectedVideo.loop = true;
         selectedVideo.playsInline = true;
         selectedVideo.classList.add("is-active");
-        soundButton.hidden = false;
+        if (soundButton) soundButton.hidden = false;
 
         const playPromise = selectedVideo.play();
         if (playPromise && typeof playPromise.catch === "function") {
@@ -150,35 +170,37 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-
     function activateStep(index) {
         if (index < 0 || index >= steps.length || index === activeIndex) return;
 
         activeIndex = index;
         updateStorySnapState(steps[index]);
+
         steps.forEach((step, stepIndex) => {
             step.classList.toggle("is-active", stepIndex === index);
         });
 
         updatePhoneProgress(index);
-        phoneFrame.classList.toggle("phone-on-reel", steps[index].dataset.scene === "reel");
+        if (phoneFrame) phoneFrame.classList.toggle("phone-on-reel", steps[index].dataset.scene === "reel");
 
         const scene = steps[index].dataset.scene;
         if (scene === "intro") showIntro();
         else if (scene === "reel") showReel(steps[index]);
     }
 
-    soundButton.addEventListener("click", function () {
-        if (!activePhoneVideo) return;
+    if (soundButton) {
+        soundButton.addEventListener("click", function () {
+            if (!activePhoneVideo) return;
 
-        isMuted = !isMuted;
-        activePhoneVideo.muted = isMuted;
-        soundButton.setAttribute("aria-pressed", String(!isMuted));
-        soundButton.setAttribute("aria-label", isMuted ? "Zapnout zvuk videa" : "Vypnout zvuk videa");
-        soundButton.innerHTML = isMuted
-            ? '<i class="bi bi-volume-mute-fill"></i>'
-            : '<i class="bi bi-volume-up-fill"></i>';
-    });
+            isMuted = !isMuted;
+            activePhoneVideo.muted = isMuted;
+            soundButton.setAttribute("aria-pressed", String(!isMuted));
+            soundButton.setAttribute("aria-label", isMuted ? "Zapnout zvuk videa" : "Vypnout zvuk videa");
+            soundButton.innerHTML = isMuted
+                ? '<i class="bi bi-volume-mute-fill"></i>'
+                : '<i class="bi bi-volume-up-fill"></i>';
+        });
+    }
 
     /* Scroll sleduje krok nejblíže středu obrazovky. */
     if ("IntersectionObserver" in window) {
