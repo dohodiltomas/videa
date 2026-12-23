@@ -3,6 +3,7 @@
    - Úvodní video na pozadí
    - Přednačtení všech vertikálních reels
    - Aktivace videa podle scrollu
+   - Mobilní verze: telefon zůstává nahoře, text přechází do liquid-glass karty
    - YouTube promo videa se načítají až po kliknutí
    Původní /script.js zůstává beze změny.
 ========================================================= */
@@ -11,7 +12,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const steps = Array.from(document.querySelectorAll(".video-step"));
     const introScreen = document.getElementById("phoneIntro");
     const phonePlayers = Array.from(document.querySelectorAll(".phone-reel-video"));
-    const phoneSticky = document.getElementById("phoneSticky");
     const phoneTitle = document.getElementById("phoneCurrentTitle");
     const phoneCount = document.getElementById("phoneCurrentCount");
     const progressFill = document.getElementById("phoneProgressFill");
@@ -69,8 +69,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (currentStep && currentStep.dataset.scene === "reel") {
             reelNumber = reelSteps.indexOf(currentStep) + 1;
-        } else if (currentStep && currentStep.dataset.scene === "outro") {
-            reelNumber = totalReels;
         }
 
         const progress = totalReels ? (reelNumber / totalReels) * 100 : 0;
@@ -98,7 +96,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function showIntro() {
-        phoneSticky.classList.remove("phone-exiting");
         pausePhoneVideos();
         errorBox.hidden = true;
         introScreen.classList.remove("is-leaving");
@@ -111,7 +108,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const heading = step.querySelector("h2");
         const selectedVideo = phonePlayers.find(video => Number(video.dataset.reelPlayer) === reelNumber);
 
-        phoneSticky.classList.remove("phone-exiting");
         introScreen.classList.remove("is-active");
         introScreen.classList.add("is-leaving");
         pausePhoneVideos();
@@ -139,14 +135,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function showOutro() {
-        pausePhoneVideos();
-        errorBox.hidden = true;
-        introScreen.classList.remove("is-active");
-        introScreen.classList.add("is-leaving");
-        phoneTitle.textContent = "Díky za zhlédnutí";
-        phoneSticky.classList.add("phone-exiting");
-    }
 
     function activateStep(index) {
         if (index < 0 || index >= steps.length || index === activeIndex) return;
@@ -162,7 +150,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const scene = steps[index].dataset.scene;
         if (scene === "intro") showIntro();
         else if (scene === "reel") showReel(steps[index]);
-        else if (scene === "outro") showOutro();
     }
 
     soundButton.addEventListener("click", function () {
