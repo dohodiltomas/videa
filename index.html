@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Video portfolio Tomáše Dohodila – reels, promo videa, kulturní akce, offroad a koncerty. TD-Photo.">
+    <meta name="author" content="Tomáš Dohodil">
+    <link rel="canonical" href="https://tomasdohodil.cz/videa/">
+    <title>Video tvorba | Tomáš Dohodil – TD-Photo</title>
+
+    <!-- Knihovny a globální styly používané na zbytku webu -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="videa.css">
+</head>
+
+<body class="video-page">
+
+    <!-- NAVBAR: používá stejný vzhled jako zbytek webu TD-Photo -->
+    <nav class="navbar navbar-expand-lg custom-navbar">
+        <div class="container nav-shell">
+            <a class="navbar-brand signature-logo" href="/" aria-label="TD-Photo – domů">
+                <img src="/images/T.Dohodil-removebg-preview.png" alt="Tomáš Dohodil">
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Otevřít navigaci">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-lg-3 gap-2">
+                    <li class="nav-item"><a class="nav-link" href="/">Domů</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#services">Služby</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#about">O mně</a></li>
+                    <li class="nav-item"><a class="nav-link video-nav-active" href="/videa/">Videa</a></li>
+                    <li class="nav-item"><a class="btn contact-btn" href="/#kontakt">Kontakt</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- 1. ÚVODNÍ VIDEO NA POZADÍ -->
+        <section class="video-hero">
+            <!-- Úvodní MP4 je uložené v GitHub repozitáři: /assets/videos/uvodni-video.mp4 -->
+            <a id="heroVideoLink" href="/assets/videos/uvodni-video.mp4" hidden aria-hidden="true">Zdroj úvodního videa</a>
+            <video class="video-hero-background" id="videoHeroBackground" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+            <div class="video-hero-overlay" aria-hidden="true"></div>
+
+            <div class="video-hero-inner">
+                <span class="video-eyebrow reveal"><span class="eyebrow-dot"></span> TD-PHOTO · VIDEO PORTFOLIO</span>
+                <h1 class="reveal">Příběhy, které<br><span>ožívají v pohybu.</span></h1>
+                <p class="video-hero-copy reveal">
+                    Od krátkých reels až po promo videa, která zachytí atmosféru celé akce.
+                    Podívej se na výběr mé video tvorby.
+                </p>
+                <a class="video-scroll-cta reveal" href="#video-story">
+                    Prohlédnout videa <i class="bi bi-arrow-down"></i>
+                </a>
+            </div>
+            <div class="video-hero-side-note" aria-hidden="true">SCROLL TO EXPLORE <span></span></div>
+            <div class="video-hero-bottom-label" aria-hidden="true">TOMÁŠ DOHODIL <span>—</span> VIDEO CREATION</div>
+        </section>
+
+        <!-- 2. SCROLL STORY: sticky 3D iPhone a vertikální reels -->
+        <section class="video-story" id="video-story" aria-label="Ukázky vertikálních videí">
+            <div class="video-story-layout">
+
+                <div class="phone-column">
+                    <div class="phone-sticky" id="phoneSticky">
+                        <div class="phone-perspective">
+                            <div class="iphone-frame" id="iphoneFrame">
+                                <div class="iphone-side-button iphone-side-button-one"></div>
+                                <div class="iphone-side-button iphone-side-button-two"></div>
+                                <div class="iphone-screen">
+                                    <div class="phone-status-bar" aria-hidden="true">
+                                        <span>9:41</span>
+                                        <span class="phone-status-icons"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span>
+                                    </div>
+                                    <div class="dynamic-island" aria-hidden="true"><span></span></div>
+
+                                    <!-- Vlastní úvodní obrazovka TD-Photo -->
+                                    <div class="phone-intro-screen is-active" id="phoneIntro">
+                                        <div class="td-phone-mark">TD<span>.</span></div>
+                                        <div class="td-phone-wordmark">TD-PHOTO</div>
+                                        <p>Každý okamžik<br>má svůj příběh.</p>
+                                        <div class="phone-intro-line"><span></span></div>
+                                        <div class="phone-intro-bottom">VIDEO · REELS · MOMENTS</div>
+                                    </div>
+
+                                    <!--
+                      PŘEDNAČÍTÁNÍ: JavaScript při otevření stránky nastaví zdroje všech čtyř videí.
+                      Reels jsou uložená na GitHubu. Cesty jsou nastavené do /assets/videos/reels/.
+                    -->
+                                    <video class="phone-reel-video" data-reel-player="1" muted loop playsinline preload="auto" aria-label="Vertikální video 1"></video>
+                                    <video class="phone-reel-video" data-reel-player="2" muted loop playsinline preload="auto" aria-label="Vertikální video 2"></video>
+                                    <video class="phone-reel-video" data-reel-player="3" muted loop playsinline preload="auto" aria-label="Vertikální video 3"></video>
+                                    <video class="phone-reel-video" data-reel-player="4" muted loop playsinline preload="auto" aria-label="Vertikální video 4"></video>
+
+                                    <div class="phone-player-shade" aria-hidden="true"></div>
+                                    <button class="phone-sound-button" id="phoneSoundButton" type="button"
+                                            aria-label="Zapnout zvuk videa" aria-pressed="false" hidden>
+                                        <i class="bi bi-volume-mute-fill"></i>
+                                    </button>
+                                    <div class="phone-player-error" id="phonePlayerError" hidden>
+                                        <i class="bi bi-play-btn"></i>
+                                        <span>Video se nepodařilo načíst.<br>Zkontroluj jeho URL v odkazu dané ukázky.</span>
+                                    </div>
+                                    <div class="iphone-home-indicator" aria-hidden="true"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="phone-caption">
+                            <span class="phone-caption-kicker">PRÁVĚ NA DISPLEJI</span>
+                            <strong id="phoneCurrentTitle">Vstup do video světa</strong>
+                        </div>
+                        <div class="phone-progress" aria-label="Postup prezentací"><span id="phoneProgressFill"></span></div>
+                        <div class="phone-progress-label"><span id="phoneCurrentCount">00 / 04</span><span>SCROLLUJ DÁL</span></div>
+                    </div>
+                </div>
+
+                <div class="video-steps" id="videoSteps">
+                    <article class="video-step is-active" data-scene="intro" data-step="0">
+                        <div class="video-step-card">
+                            <span class="video-step-number">00 <i></i> START</span>
+                            <span class="video-step-category">VIDEO TVORBA</span>
+                            <h2>Nejdřív se<br>rozjede příběh.</h2>
+                            <p>
+                                Vítej v mém video portfoliu. Telefon zůstává na místě a s každým dalším
+                                scrollnutím se na jeho displeji objeví další ukázka mé práce.
+                            </p>
+                            <div class="video-step-hint"><span class="hint-mouse"><i></i></span> Pokračuj scrollováním</div>
+                        </div>
+                    </article>
+
+                    <article class="video-step" data-scene="reel" data-step="1" data-reel="1">
+                        <div class="video-step-card">
+                            <span class="video-step-number">01 <i></i> REEL</span>
+                            <span class="video-step-category">KULTURNÍ A SPOLEČENSKÉ AKCE</span>
+                            <h2>Atmosféra,<br>kterou ucítíš.</h2>
+                            <p>Rychlý střih, detaily, emoce a okamžiky, které společně vytvoří příběh celé akce.</p>
+                            <!-- První Reel: /assets/videos/reels/reel-01.mp4 -->
+                            <a class="video-file-link" href="/assets/videos/reels/reel-01.mp4" target="_blank" rel="noopener noreferrer">
+                                Otevřít video samostatně <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="video-step" data-scene="reel" data-step="2" data-reel="2">
+                        <div class="video-step-card">
+                            <span class="video-step-number">02 <i></i> REEL</span>
+                            <span class="video-step-category">DYNAMICKÝ STŘIH</span>
+                            <h2>Každý záběr<br>má tempo.</h2>
+                            <p>Krátká forma, která udrží pozornost. Pohyb kamery, rytmus hudby a promyšlená návaznost záběrů.</p>
+                            <!-- Druhý Reel: /assets/videos/reels/reel-02.mp4 -->
+                            <a class="video-file-link" href="/assets/videos/reels/reel-02.mp4" target="_blank" rel="noopener noreferrer">
+                                Otevřít video samostatně <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="video-step" data-scene="reel" data-step="3" data-reel="3">
+                        <div class="video-step-card">
+                            <span class="video-step-number">03 <i></i> REEL</span>
+                            <span class="video-step-category">SPORT A POHYB</span>
+                            <h2>Akce v každém<br>pohybu.</h2>
+                            <p>Rychlé momenty, napětí a energie. Video, které diváka vtáhne přímo do dění.</p>
+                            <!-- Třetí Reel: /assets/videos/reels/reel-03.mp4 -->
+                            <a class="video-file-link" href="/assets/videos/reels/reel-03.mp4" target="_blank" rel="noopener noreferrer">
+                                Otevřít video samostatně <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="video-step" data-scene="reel" data-step="4" data-reel="4">
+                        <div class="video-step-card">
+                            <span class="video-step-number">04 <i></i> REEL</span>
+                            <span class="video-step-category">VIDEO NA MÍRU</span>
+                            <h2>Tvůj nápad.<br>Moje kamera.</h2>
+                            <p>Promo, backstage, krátké reels i video obsah pro sociální sítě. Každý projekt může mít vlastní styl.</p>
+                            <!-- Čtvrtý Reel: /assets/videos/reels/reel-04.mp4 -->
+                            <a class="video-file-link" href="/assets/videos/reels/reel-04.mp4" target="_blank" rel="noopener noreferrer">
+                                Otevřít video samostatně <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="video-step video-step-outro" data-scene="outro" data-step="5">
+                        <div class="video-step-card">
+                            <span class="video-step-number">05 <i></i> KONEC UKÁZEK</span>
+                            <span class="video-step-category">TD-PHOTO · VIDEO</span>
+                            <h2>Tohle je jen<br>začátek.</h2>
+                            <p>Každá akce i každý nápad si zaslouží vlastní zpracování. Pokračuj níže a prohlédni si také širokoúhlá promo videa.</p>
+                            <div class="video-step-hint"><span class="hint-mouse"><i></i></span> Pokračuj na promo videa</div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ŠIROKOÚHLÁ PROMO VIDEA: YouTube přehrávač se načte až po kliknutí na kartu -->
+        <section class="promo-section" id="promo-videa" aria-labelledby="promoTitle">
+            <div class="promo-section-inner">
+                <div class="promo-section-heading">
+                    <div>
+                        <span class="video-eyebrow promo-eyebrow"><span class="eyebrow-dot"></span> VÝBĚR Z REALIZACÍ</span>
+                        <h2 id="promoTitle">Promo <span>videa.</span></h2>
+                    </div>
+                    <p>Širokoúhlé příběhy, ve kterých vynikne atmosféra, místo i každý důležitý okamžik.</p>
+                </div>
+
+                <div class="promo-grid">
+                    <article class="promo-card">
+                        <!-- Nahraď celý YouTube odkaz skutečným odkazem na první video z YouTube. -->
+                        <a class="promo-video-link" href="https://www.youtube.com/watch?v=DOPLN_ID_HODY_1" data-promo-video aria-label="Přehrát promo video – Hody, ukázka 1">
+                            <span class="promo-card-art promo-art-hody-one">
+                                <span class="promo-card-index">01 / 04</span>
+                                <span class="promo-play"><i class="bi bi-play-fill"></i></span>
+                                <span class="promo-card-format">WIDE · 16:9</span>
+                            </span>
+                            <span class="promo-card-copy">
+                                <span class="promo-card-category">KULTURA · HODY</span>
+                                <strong>Hody – první ukázka</strong>
+                                <span class="promo-card-action">Přehrát video <i class="bi bi-arrow-up-right"></i></span>
+                            </span>
+                        </a>
+                    </article>
+
+                    <article class="promo-card">
+                        <!-- Nahraď celý YouTube odkaz skutečným odkazem na druhé video z YouTube. -->
+                        <a class="promo-video-link" href="https://www.youtube.com/watch?v=DOPLN_ID_HODY_2" data-promo-video aria-label="Přehrát promo video – Hody, ukázka 2">
+                            <span class="promo-card-art promo-art-hody-two">
+                                <span class="promo-card-index">02 / 04</span>
+                                <span class="promo-play"><i class="bi bi-play-fill"></i></span>
+                                <span class="promo-card-format">WIDE · 16:9</span>
+                            </span>
+                            <span class="promo-card-copy">
+                                <span class="promo-card-category">KULTURA · HODY</span>
+                                <strong>Hody – druhá ukázka</strong>
+                                <span class="promo-card-action">Přehrát video <i class="bi bi-arrow-up-right"></i></span>
+                            </span>
+                        </a>
+                    </article>
+
+                    <article class="promo-card">
+                        <!-- Nahraď celý YouTube odkaz skutečným odkazem na video Offroad centra. -->
+                        <a class="promo-video-link" href="https://www.youtube.com/watch?v=DOPLN_ID_OFFROAD" data-promo-video aria-label="Přehrát promo video – Offroad centrum">
+                            <span class="promo-card-art promo-art-offroad">
+                                <span class="promo-card-index">03 / 04</span>
+                                <span class="promo-play"><i class="bi bi-play-fill"></i></span>
+                                <span class="promo-card-format">WIDE · 16:9</span>
+                            </span>
+                            <span class="promo-card-copy">
+                                <span class="promo-card-category">AUTOMOBILY · OFFROAD</span>
+                                <strong>Offroad centrum</strong>
+                                <span class="promo-card-action">Přehrát video <i class="bi bi-arrow-up-right"></i></span>
+                            </span>
+                        </a>
+                    </article>
+
+                    <article class="promo-card">
+                        <!-- Nahraď celý YouTube odkaz skutečným odkazem na koncert. -->
+                        <a class="promo-video-link" href="https://www.youtube.com/watch?v=DOPLN_ID_KONCERT" data-promo-video aria-label="Přehrát promo video – Koncert">
+                            <span class="promo-card-art promo-art-concert">
+                                <span class="promo-card-index">04 / 04</span>
+                                <span class="promo-play"><i class="bi bi-play-fill"></i></span>
+                                <span class="promo-card-format">WIDE · 16:9</span>
+                            </span>
+                            <span class="promo-card-copy">
+                                <span class="promo-card-category">HUDBA · KONCERT</span>
+                                <strong>Koncert</strong>
+                                <span class="promo-card-action">Přehrát video <i class="bi bi-arrow-up-right"></i></span>
+                            </span>
+                        </a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Přístupné přehrávací okno pro promo videa -->
+        <dialog class="promo-video-dialog" id="promoVideoDialog" aria-label="Přehrávač promo videa">
+            <div class="promo-dialog-panel">
+                <button class="promo-dialog-close" id="promoDialogClose" type="button" aria-label="Zavřít video">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                <iframe
+                    id="promoYouTubePlayer"
+                    title="YouTube přehrávač promo videa"
+                    loading="lazy"
+                    allow="autoplay; encrypted-media; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+            </div>
+        </dialog>
+
+        <!-- 4. KONTAKT -->
+        <section class="video-contact-section">
+            <div class="video-contact-card">
+                <span class="video-eyebrow"><span class="eyebrow-dot"></span> MÁŠ NÁPAD NA VIDEO?</span>
+                <h2>Pojďme něco<br><span>rozpohybovat.</span></h2>
+                <p>Potřebuješ reels, promo video nebo kompletní video reportáž? Napiš mi a vymyslíme podobu společně.</p>
+                <a class="video-contact-button" href="mailto:dohodil.tomas@gmail.com">Napiš mi <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="video-footer">
+        <span>© 2026 TD-PHOTO · TOMÁŠ DOHODIL</span>
+        <a href="/">Zpět na hlavní stránku <i class="bi bi-arrow-up-right"></i></a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Původní globální skript webu zůstává zachovaný (navbar / reveal). -->
+    <script src="/script.js"></script>
+    <script src="videa.js"></script>
+</body>
+</html>
