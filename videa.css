@@ -1545,3 +1545,26 @@
     .video-page .video-step-card h2 { font-size: clamp(1.8rem, 7.7vw, 2.25rem); }
     .video-page .video-step-card p { font-size: .74rem; }
 }
+
+
+/* =========================================================
+   REELS SCROLL SNAP
+   Aktivuji se pouze během video-story, aby každý krok dosedl
+   na celou obrazovku. Mimo Reels se stránka scrolluje běžně.
+========================================================= */
+html.video-story-snap-active {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 0;
+}
+
+.video-page .video-step {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.video-story-snap-active {
+        scroll-snap-type: none;
+    }
+}
