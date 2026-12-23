@@ -2,8 +2,7 @@
    TD-PHOTO / VIDEO PAGE
    - Úvodní video na pozadí
    - Přednačtení všech vertikálních reels
-   - Aktivace videa podle aktuálního kroku scrollu
-   - Jednotné krokování klasickým desktopovým kolečkem, bez CSS scroll-snap
+   - Aktivace videa podle scrollu
    - Mobilní verze: telefon zůstává nahoře, text přechází do liquid-glass karty
    - YouTube promo videa se načítají až po kliknutí
    Původní /script.js zůstává beze změny.
@@ -22,7 +21,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const phoneFrame = document.getElementById("iphoneFrame");
     const heroVideo = document.getElementById("videoHeroBackground");
     const heroVideoLink = document.getElementById("heroVideoLink");
-    const storySection = document.getElementById("video-story");
 
     if (!steps.length || !introScreen || !phonePlayers.length) return;
 
@@ -32,13 +30,26 @@ document.addEventListener("DOMContentLoaded", function () {
     let activePhoneVideo = null;
     let isMuted = true;
 
-    // Řízená sekvence je 00 → 01 → 02 → 03. Reel 04 už je mimo ni.
-    const controlledFirstIndex = steps.findIndex(step => step.dataset.step === "0");
-    const controlledLastIndex = steps.findIndex(step => step.dataset.step === "3");
+    /*
+       Intro používá mírný proximity snap, aby se první obrazovka telefonu
+       při vstupu do story sekce přirozeně zarovnala, ale šlo snadno odscrollovat
+       zpět na hero. Reels 1–3 používají pevnější mandatory snap.
+       Poslední Reel zůstává volný pro plynulý odchod k promo videím.
+    */
+    function updateStorySnapState(step) {
+        const isIntro = step && step.dataset.scene === "intro";
+        const isReel = step && step.dataset.scene === "reel";
+        const reelNumber = isReel ? Number(step.dataset.reel) : 0;
 
-    function isControlledStep(index) {
-        return index >= controlledFirstIndex && index <= controlledLastIndex;
+        const softSnap = Boolean(isIntro);
+        const strongSnap = Boolean(isReel && reelNumber > 0 && reelNumber < totalReels);
+
+        document.documentElement.classList.toggle("video-story-snap-soft-active", softSnap);
+        document.documentElement.classList.toggle("video-story-snap-active", strongSnap);
     }
+
+    // Při načtení stránky se odstraní případný snap stav z předchozí navigace.
+    document.documentElement.classList.remove("video-story-snap-active", "video-story-snap-soft-active");
 
     function updateCaptionTitles(title) {
         captionTitles.forEach(element => {
@@ -163,6 +174,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (index < 0 || index >= steps.length || index === activeIndex) return;
 
         activeIndex = index;
+        updateStorySnapState(steps[index]);
 
         steps.forEach((step, stepIndex) => {
             step.classList.toggle("is-active", stepIndex === index);
@@ -190,206 +202,49 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    /* =========================================================
-       JEDNOTNÝ SCROLL ENGINE
-       - Scroll position určuje aktivní krok podle středu viewportu.
-       - Klasické kolečko myši na desktopu: jedna otočka = jeden krok 00–03.
-       - Trackpad, touch a mobil: přirozený nativní scroll bez snapování.
-       - Z kroku 00 nahoru i z kroku 03 dolů se vždy předá scroll prohlížeči.
-    ========================================================= */
+    /* Scroll sleduje krok nejblíže středu obrazovky. */
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+            const visible = entries
+                .filter(entry => entry.isIntersecting)
+                .sort((a, b) => {
+                    const aDistance = Math.abs(a.boundingClientRect.top + a.boundingClientRect.height / 2 - window.innerHeight / 2);
+                    const bDistance = Math.abs(b.boundingClientRect.top + b.boundingClientRect.height / 2 - window.innerHeight / 2);
+                    return aDistance - bDistance;
+                });
 
-    function getClosestStepIndex() {
-        if (!storySection) return -1;
-
-        const sectionRect = storySection.getBoundingClientRect();
-        const viewportCenter = window.innerHeight / 2;
-
-        // Aktivujeme ukázku až ve chvíli, kdy střed obrazovky vstoupí do story sekce.
-        if (sectionRect.top > viewportCenter || sectionRect.bottom < viewportCenter) return -1;
-
-        let closestIndex = -1;
-        let closestDistance = Infinity;
-
-        steps.forEach((step, index) => {
-            const rect = step.getBoundingClientRect();
-            const stepCenter = rect.top + rect.height / 2;
-            const distance = Math.abs(stepCenter - viewportCenter);
-
-            if (distance < closestDistance) {
-                closestDistance = distance;
-                closestIndex = index;
-            }
+            if (visible.length) activateStep(steps.indexOf(visible[0].target));
+        }, {
+            root: null,
+            rootMargin: "-48% 0px -48% 0px",
+            threshold: 0
         });
 
-        return closestIndex;
-    }
-
-    let scrollSyncScheduled = false;
-
-    function syncActiveStepToScroll() {
-        scrollSyncScheduled = false;
-        const closestIndex = getClosestStepIndex();
-        if (closestIndex >= 0) activateStep(closestIndex);
-    }
-
-    function scheduleScrollSync() {
-        if (scrollSyncScheduled) return;
-        scrollSyncScheduled = true;
-        window.requestAnimationFrame(syncActiveStepToScroll);
-    }
-
-    window.addEventListener("scroll", scheduleScrollSync, { passive: true });
-    window.addEventListener("resize", scheduleScrollSync, { passive: true });
-
-    // Nastavíme správný obsah telefonu i při otevření odkazu uprostřed stránky.
-    scheduleScrollSync();
-
-    /* Desktop mouse-wheel controller. Trackpadové pixelové pohyby pod prahem
-       zůstávají nativní; mobil/touch sem kvůli media query vůbec nevstupuje. */
-    const desktopWheelQuery = window.matchMedia(
-        "(min-width: 701px) and (hover: hover) and (pointer: fine)"
-    );
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    let wheelInProgress = false;
-    let wheelTargetIndex = -1;
-    let wheelQueue = [];
-    let wheelTransitionId = 0;
-    let wheelIdleTimer = null;
-    let wheelFallbackTimer = null;
-    let wheelScrollListener = null;
-
-    function getStepScrollTop(index) {
-        const step = steps[index];
-        if (!step) return window.scrollY;
-
-        const rect = step.getBoundingClientRect();
-        const target = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        return Math.max(0, Math.min(target, maxScroll));
-    }
-
-    function clearWheelTransition() {
-        if (wheelIdleTimer !== null) {
-            window.clearTimeout(wheelIdleTimer);
-            wheelIdleTimer = null;
+        steps.forEach(step => observer.observe(step));
+    } else {
+        let ticking = false;
+        function updateFromScroll() {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(() => {
+                let closestIndex = 0;
+                let closestDistance = Infinity;
+                steps.forEach((step, index) => {
+                    const rect = step.getBoundingClientRect();
+                    const distance = Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2);
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        closestIndex = index;
+                    }
+                });
+                activateStep(closestIndex);
+                ticking = false;
+            });
         }
-        if (wheelFallbackTimer !== null) {
-            window.clearTimeout(wheelFallbackTimer);
-            wheelFallbackTimer = null;
-        }
-        if (wheelScrollListener) {
-            window.removeEventListener("scroll", wheelScrollListener);
-            wheelScrollListener = null;
-        }
+        window.addEventListener("scroll", updateFromScroll, { passive: true });
+        window.addEventListener("resize", updateFromScroll);
+        updateFromScroll();
     }
-
-    function finishWheelTransition(transitionId) {
-        if (transitionId !== wheelTransitionId || !wheelInProgress) return;
-
-        clearWheelTransition();
-        wheelInProgress = false;
-        wheelTargetIndex = -1;
-
-        const landedIndex = getClosestStepIndex();
-        if (landedIndex >= 0) activateStep(landedIndex);
-
-        // Když uživatel během animace skutečně otočil kolečkem znovu,
-        // zpracujeme další krok až po dokončení aktuálního pohybu.
-        if (wheelQueue.length) {
-            const direction = wheelQueue.shift();
-            const currentIndex = landedIndex >= 0 ? landedIndex : activeIndex;
-            const nextIndex = currentIndex + direction;
-
-            if (isControlledStep(currentIndex) && isControlledStep(nextIndex)) {
-                beginWheelTransition(nextIndex);
-            } else {
-                wheelQueue = [];
-            }
-        }
-    }
-
-    function beginWheelTransition(targetIndex) {
-        if (!isControlledStep(targetIndex)) return;
-
-        wheelInProgress = true;
-        wheelTargetIndex = targetIndex;
-        const transitionId = ++wheelTransitionId;
-        const targetTop = getStepScrollTop(targetIndex);
-
-        if (wheelScrollListener) window.removeEventListener("scroll", wheelScrollListener);
-        wheelScrollListener = function () {
-            if (wheelIdleTimer !== null) window.clearTimeout(wheelIdleTimer);
-            wheelIdleTimer = window.setTimeout(function () {
-                finishWheelTransition(transitionId);
-            }, 180);
-        };
-        window.addEventListener("scroll", wheelScrollListener, { passive: true });
-
-        // Pojistka pro prohlížeče, které nevyšlou scroll event / scroll se přeruší.
-        wheelFallbackTimer = window.setTimeout(function () {
-            finishWheelTransition(transitionId);
-        }, 2000);
-
-        const behavior = prefersReducedMotion.matches ? "auto" : "smooth";
-        window.scrollTo({ top: targetTop, behavior: behavior });
-
-        if (Math.abs(window.scrollY - targetTop) < 2 || behavior === "auto") {
-            window.setTimeout(function () {
-                finishWheelTransition(transitionId);
-            }, 0);
-        }
-    }
-
-    function cancelWheelTransitionForBoundary() {
-        // Hranice nejsou zamčené: při pokusu odejít ze sekvence rušíme frontu
-        // a necháme prohlížeč provést nativní scroll do hero / k Reelu 04.
-        wheelTransitionId += 1;
-        clearWheelTransition();
-        wheelInProgress = false;
-        wheelTargetIndex = -1;
-        wheelQueue = [];
-    }
-
-    function isDiscreteMouseWheel(event) {
-        // Line/page delta je klasické kolečko. Pixelové malé kroky jsou trackpad.
-        return event.deltaMode !== 0 || Math.abs(event.deltaY) >= 70;
-    }
-
-    window.addEventListener("wheel", function (event) {
-        if (!desktopWheelQuery.matches || event.ctrlKey || event.metaKey) return;
-        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-        if (Math.abs(event.deltaY) < 1 || !isDiscreteMouseWheel(event)) return;
-        if (document.querySelector("dialog[open]")) return;
-
-        const storyRect = storySection ? storySection.getBoundingClientRect() : null;
-        if (!storyRect) return;
-
-        // Když kurzor není nad story sekcí, necháme kolečko ovládat stránku normálně.
-        if (event.clientY < storyRect.top || event.clientY > storyRect.bottom) return;
-
-        const currentIndex = wheelInProgress ? wheelTargetIndex : getClosestStepIndex();
-        if (!isControlledStep(currentIndex)) return;
-
-        const direction = event.deltaY > 0 ? 1 : -1;
-        const nextIndex = currentIndex + direction;
-
-        // 00 nahoru a 03 dolů: bez preventDefault, bez snapu, bez záchytné vrstvy.
-        if (!isControlledStep(nextIndex)) {
-            if (wheelInProgress) cancelWheelTransitionForBoundary();
-            return;
-        }
-
-        if (event.cancelable) event.preventDefault();
-
-        if (wheelInProgress) {
-            // Uchováme nejvýše tři další otočky, aby rychlé kolečko neztrácelo vstupy.
-            if (wheelQueue.length < 3) wheelQueue.push(direction);
-            return;
-        }
-
-        beginWheelTransition(nextIndex);
-    }, { passive: false });
 
     /* Promo videa: YouTube iframe se vytvoří až po kliknutí na konkrétní kartu. */
     const promoDialog = document.getElementById("promoVideoDialog");

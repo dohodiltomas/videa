@@ -516,8 +516,13 @@
     .video-page .video-step-card p { font-size: .74rem; }
 }
 
-/* Scroll ovládá samostatný JS wheel controller. CSS scroll-snap je vypnutý,
-   aby se nepřetahoval s přesným krokováním a volnými okraji story sekce. */
+/* Dvě úrovně snapu: úvodní krok je volnější (proximity), Reels 1–3 pevnější (mandatory). */
+html.video-story-snap-active { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+html.video-story-snap-soft-active { scroll-snap-type: y proximity; scroll-padding-top: 0; }
+.video-page .video-step { scroll-snap-align: none; scroll-snap-stop: normal; scroll-margin: 0; }
+.video-page .video-step[data-scene="intro"] { scroll-snap-align: center; scroll-snap-stop: normal; }
+.video-page .video-step[data-scene="reel"] { scroll-snap-align: center; scroll-snap-stop: always; }
+
 @media (max-width: 700px) {
     /* Na mobilu zůstává telefon nahoře a informační štítek pod kartou se skryje,
        aby nezmenšoval prostor pro textovou Liquid Glass kartu. */
@@ -533,4 +538,7 @@
 .phone-caption-side strong {
     display: block; overflow: visible; white-space: normal; text-overflow: clip;
     color: #777; font-size: .82rem; font-weight: 650;
+}
+@media (prefers-reduced-motion: reduce) {
+    html.video-story-snap-active, html.video-story-snap-soft-active { scroll-snap-type: none; }
 }
