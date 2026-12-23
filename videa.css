@@ -242,28 +242,16 @@
 .promo-card-art::before, .promo-card-art::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: transform .7s ease; }
 .promo-card-art::after { background: linear-gradient(180deg, rgba(0,0,0,.12), transparent 45%, rgba(0,0,0,.42)); }
 .promo-art-hody-one::before {
-    background-image: url("https://img.youtube.com/vi/GR0dWYCrK4c/maxresdefault.jpg"), url("https://img.youtube.com/vi/GR0dWYCrK4c/hqdefault.jpg");
-    background-position: center, center;
-    background-size: cover, cover;
-    background-repeat: no-repeat, no-repeat;
+    background: radial-gradient(ellipse at 68% 28%, rgba(255,221,158,.62), transparent 24%), radial-gradient(ellipse at 22% 78%, rgba(154,69,34,.5), transparent 32%), linear-gradient(125deg, #3e1f1b, #9a6340 48%, #242222);
 }
 .promo-art-hody-two::before {
-    background-image: url("https://img.youtube.com/vi/69SE4GREfg4/maxresdefault.jpg"), url("https://img.youtube.com/vi/69SE4GREfg4/hqdefault.jpg");
-    background-position: center, center;
-    background-size: cover, cover;
-    background-repeat: no-repeat, no-repeat;
+    background: radial-gradient(ellipse at 30% 34%, rgba(246,211,149,.55), transparent 24%), radial-gradient(ellipse at 78% 72%, rgba(166,60,67,.62), transparent 28%), linear-gradient(135deg, #192e31, #8b5a4b 52%, #19191b);
 }
 .promo-art-offroad::before {
-    background-image: url("https://img.youtube.com/vi/XnzrPyCiWTU/maxresdefault.jpg"), url("https://img.youtube.com/vi/XnzrPyCiWTU/hqdefault.jpg");
-    background-position: center, center;
-    background-size: cover, cover;
-    background-repeat: no-repeat, no-repeat;
+    background: radial-gradient(ellipse at 70% 30%, rgba(195,202,160,.45), transparent 24%), radial-gradient(ellipse at 28% 82%, rgba(92,105,73,.65), transparent 35%), linear-gradient(130deg, #18221b, #485344 48%, #181b17);
 }
 .promo-art-concert::before {
-    background-image: url("https://img.youtube.com/vi/urd98J352SM/maxresdefault.jpg"), url("https://img.youtube.com/vi/urd98J352SM/hqdefault.jpg");
-    background-position: center, center;
-    background-size: cover, cover;
-    background-repeat: no-repeat, no-repeat;
+    background: radial-gradient(ellipse at 50% 20%, rgba(255,93,131,.58), transparent 25%), radial-gradient(ellipse at 78% 65%, rgba(69,87,187,.62), transparent 30%), linear-gradient(130deg, #171327, #3f294e 48%, #11111b);
 }
 .promo-card-index, .promo-card-format {
     position: absolute; z-index: 2; color: rgba(255,255,255,.72);
@@ -528,8 +516,13 @@
     .video-page .video-step-card p { font-size: .74rem; }
 }
 
-/* Scroll ovládá samostatný JS wheel controller. CSS scroll-snap je vypnutý,
-   aby se nepřetahoval s přesným krokováním a volnými okraji story sekce. */
+/* Dvě úrovně snapu: úvodní krok je volnější (proximity), Reels 1–3 pevnější (mandatory). */
+html.video-story-snap-active { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+html.video-story-snap-soft-active { scroll-snap-type: y proximity; scroll-padding-top: 0; }
+.video-page .video-step { scroll-snap-align: none; scroll-snap-stop: normal; scroll-margin: 0; }
+.video-page .video-step[data-scene="intro"] { scroll-snap-align: center; scroll-snap-stop: normal; }
+.video-page .video-step[data-scene="reel"] { scroll-snap-align: center; scroll-snap-stop: always; }
+
 @media (max-width: 700px) {
     /* Na mobilu zůstává telefon nahoře a informační štítek pod kartou se skryje,
        aby nezmenšoval prostor pro textovou Liquid Glass kartu. */
@@ -545,4 +538,7 @@
 .phone-caption-side strong {
     display: block; overflow: visible; white-space: normal; text-overflow: clip;
     color: #777; font-size: .82rem; font-weight: 650;
+}
+@media (prefers-reduced-motion: reduce) {
+    html.video-story-snap-active, html.video-story-snap-soft-active { scroll-snap-type: none; }
 }
