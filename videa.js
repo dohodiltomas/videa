@@ -311,3 +311,140 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     activateStep(initialIndex >= 0 ? initialIndex : 0);
 });
+(function () {
+    const story = document.getElementById("video-story");
+    if (!story) return;
+
+    const reelSteps = Array.from(
+        story.querySelectorAll('.video-step[data-scene="reel"]')
+    );
+    if (reelSteps.length < 2) return;
+
+    let snapAnimating = false;
+    let unlockTimer = null;
+    let touchStart = null;
+    let touchHandled = false;
+
+    function getActiveReelIndex() {
+        const activeStep = story.querySelector(
+            '.video-step.is-active[data-scene="reel"]'
+        );
+        return reelSteps.indexOf(activeStep);
+    }
+
+    function releaseSnapLock() {
+        snapAnimating = false;
+        if (unlockTimer) {
+            window.clearTimeout(unlockTimer);
+            unlockTimer = null;
+        }
+    }
+
+    function scrollToReel(index) {
+        const target = reelSteps[index];
+        if (!target) return;
+
+        const rect = target.getBoundingClientRect();
+        const targetY = Math.max(
+            0,
+            window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2
+        );
+
+        snapAnimating = true;
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+
+        if (unlockTimer) window.clearTimeout(unlockTimer);
+        // Fallback pro prohlížeče, které scrollend ještě nepodporují.
+        unlockTimer = window.setTimeout(releaseSnapLock, 1400);
+    }
+
+    function handleDirection(direction, event) {
+        const currentIndex = getActiveReelIndex();
+        const lastIndex = reelSteps.length - 1;
+
+        // Když právě probíhá dosednutí, nepouštěj další gesto do běžného scrollu.
+        if (snapAnimating) {
+            if (currentIndex >= 0 && currentIndex < lastIndex && event) {
+                event.preventDefault();
+                return true;
+            }
+            return false;
+        }
+
+        // Hero, úvodní krok a poslední Reel nikdy nezachytáváme.
+        if (currentIndex < 0 || currentIndex >= lastIndex) return false;
+
+        let targetIndex = -1;
+
+        if (direction > 0) {
+            // Směrem dolů dosedáme jen do Reelu 1–3.
+            // Přechod z předposledního Reelu na poslední zůstává volný.
+            if (currentIndex >= lastIndex - 1) return false;
+            targetIndex = currentIndex + 1;
+        } else {
+            // Směrem nahoru se Reel 1 uvolní zpět k úvodnímu kroku/hero.
+            if (currentIndex <= 0) return false;
+            targetIndex = currentIndex - 1;
+        }
+
+        if (event) event.preventDefault();
+        scrollToReel(targetIndex);
+        return true;
+    }
+
+    // Vypni starší nativní snap, který byl aktivní po celou dobu video-story.
+    document.documentElement.classList.remove("video-story-snap-active");
+
+    window.addEventListener("wheel", function (event) {
+        if (!story.contains(event.target)) return;
+        if (event.ctrlKey) return; // zachovej gesto pro zoom stránky
+        if (Math.abs(event.deltaY) < 8) return;
+        if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+        handleDirection(event.deltaY > 0 ? 1 : -1, event);
+    }, { passive: false });
+
+    // Touch gesta pro telefony a tablety.
+    window.addEventListener("touchstart", function (event) {
+        if (event.touches.length !== 1 || !story.contains(event.target)) {
+            touchStart = null;
+            return;
+        }
+
+        touchStart = {
+            x: event.touches[0].clientX,
+            y: event.touches[0].clientY
+        };
+        touchHandled = false;
+    }, { passive: true });
+
+    window.addEventListener("touchmove", function (event) {
+        if (!touchStart || touchHandled || event.touches.length !== 1) return;
+
+        const touch = event.touches[0];
+        const deltaX = touch.clientX - touchStart.x;
+        const deltaY = touchStart.y - touch.clientY;
+
+        // Ignoruj drobné pohyby a vodorovná gesta.
+        if (Math.abs(deltaY) < 48 || Math.abs(deltaY) < Math.abs(deltaX) * 1.15) return;
+
+        const handled = handleDirection(deltaY > 0 ? 1 : -1, event);
+        if (handled) {
+            touchHandled = true;
+            touchStart = null;
+        }
+    }, { passive: false });
+
+    window.addEventListener("touchend", function () {
+        touchStart = null;
+        touchHandled = false;
+    }, { passive: true });
+
+    window.addEventListener("touchcancel", function () {
+        touchStart = null;
+        touchHandled = false;
+    }, { passive: true });
+
+    // Po dokončení plynulého scrollu uvolni zámek; timeout výše je záloha.
+    window.addEventListener("scrollend", releaseSnapLock, { passive: true });
+})();
