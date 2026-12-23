@@ -254,6 +254,63 @@ document.addEventListener("DOMContentLoaded", function () {
         updateFromScroll();
     }
 
+    /*
+       DESKTOP MOUSE WHEEL – jeden krok na jedno pootočení kolečka.
+       Platí pouze uvnitř kroků 00–03. Trackpad a mobil zůstávají přirozené.
+       Na začátku (00 nahoru) a na konci (03 dolů) se scroll předá prohlížeči,
+       takže návrat do hero a přechod k Reelu 4 zůstávají volné.
+    */
+    const desktopWheelQuery = window.matchMedia("(min-width: 701px) and (hover: hover) and (pointer: fine)");
+    let wheelStepLocked = false;
+    let wheelUnlockTimer = null;
+
+    function isStoryInView() {
+        if (!storySection) return false;
+        const rect = storySection.getBoundingClientRect();
+        return rect.top < window.innerHeight && rect.bottom > 0;
+    }
+
+    function scrollToStoryStep(index) {
+        const targetStep = steps[index];
+        if (!targetStep) return;
+
+        const rect = targetStep.getBoundingClientRect();
+        const targetTop = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
+        window.scrollTo({ top: targetTop, behavior: "smooth" });
+    }
+
+    window.addEventListener("wheel", function (event) {
+        if (!desktopWheelQuery.matches || !isStoryInView()) return;
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+
+        // Klasické kolečko myši posílá výraznější krok; jemný trackpad scroll necháme být.
+        const isWheelTick = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || Math.abs(event.deltaY) >= 55;
+        if (!isWheelTick || Math.abs(event.deltaY) < 1) return;
+        if (activeIndex < 0 || activeIndex > 3) return;
+
+        const direction = event.deltaY > 0 ? 1 : -1;
+        const targetIndex = activeIndex + direction;
+
+        // Na hranicích neblokujeme nativní scroll – zpět do hero / dál k Reelu 4.
+        if (targetIndex < 0 || targetIndex > 3) {
+            document.documentElement.classList.remove("video-story-snap-active");
+            return;
+        }
+
+        // Jedno otočení = jeden krok. Další události z téhož otočení ignorujeme.
+        if (event.cancelable) event.preventDefault();
+        if (wheelStepLocked) return;
+
+        wheelStepLocked = true;
+        scrollToStoryStep(targetIndex);
+
+        if (wheelUnlockTimer) window.clearTimeout(wheelUnlockTimer);
+        wheelUnlockTimer = window.setTimeout(function () {
+            wheelStepLocked = false;
+            wheelUnlockTimer = null;
+        }, 950);
+    }, { passive: false });
+
     /* Promo videa: YouTube iframe se vytvoří až po kliknutí na konkrétní kartu. */
     const promoDialog = document.getElementById("promoVideoDialog");
     const promoPlayer = document.getElementById("promoYouTubePlayer");
