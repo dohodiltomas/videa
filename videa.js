@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const phoneFrame = document.getElementById("iphoneFrame");
     const heroVideo = document.getElementById("videoHeroBackground");
     const heroVideoLink = document.getElementById("heroVideoLink");
+    const storySection = document.getElementById("video-story");
 
     if (!steps.length || !introScreen || !phonePlayers.length) return;
 
@@ -31,25 +32,32 @@ document.addEventListener("DOMContentLoaded", function () {
     let isMuted = true;
 
     /*
-       Intro používá mírný proximity snap, aby se první obrazovka telefonu
-       při vstupu do story sekce přirozeně zarovnala, ale šlo snadno odscrollovat
-       zpět na hero. Reels 1–3 používají pevnější mandatory snap.
-       Poslední Reel zůstává volný pro plynulý odchod k promo videím.
+       Stejný pevný snap platí pro úvodní krok 0 a Reels 1–3.
+       Při návratu nad začátek story sekce se snap vypne, takže přechod
+       zpět do hero videa zůstane volný. Poslední Reel je také bez snapu.
     */
     function updateStorySnapState(step) {
         const isIntro = step && step.dataset.scene === "intro";
         const isReel = step && step.dataset.scene === "reel";
         const reelNumber = isReel ? Number(step.dataset.reel) : 0;
+        const isSnapStep = Boolean(isIntro || (isReel && reelNumber > 0 && reelNumber < totalReels));
 
-        const softSnap = Boolean(isIntro);
-        const strongSnap = Boolean(isReel && reelNumber > 0 && reelNumber < totalReels);
+        const storyTop = storySection
+            ? storySection.getBoundingClientRect().top + window.scrollY
+            : Infinity;
+        const hasEnteredStory = window.scrollY >= storyTop - 2;
+        const shouldSnap = isSnapStep && hasEnteredStory;
 
-        document.documentElement.classList.toggle("video-story-snap-soft-active", softSnap);
-        document.documentElement.classList.toggle("video-story-snap-active", strongSnap);
+        document.documentElement.classList.toggle("video-story-snap-active", shouldSnap);
     }
 
+    // Snap se průběžně uvolní hned při návratu nad horní hranu story sekce.
+    window.addEventListener("scroll", function () {
+        if (activeIndex >= 0) updateStorySnapState(steps[activeIndex]);
+    }, { passive: true });
+
     // Při načtení stránky se odstraní případný snap stav z předchozí navigace.
-    document.documentElement.classList.remove("video-story-snap-active", "video-story-snap-soft-active");
+    document.documentElement.classList.remove("video-story-snap-active");
 
     function updateCaptionTitles(title) {
         captionTitles.forEach(element => {
