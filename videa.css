@@ -241,17 +241,45 @@
 }
 .promo-card-art::before, .promo-card-art::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: transform .7s ease; }
 .promo-card-art::after { background: linear-gradient(180deg, rgba(0,0,0,.12), transparent 45%, rgba(0,0,0,.42)); }
+/* 01 – KONCERT Rohatec IV */
 .promo-art-hody-one::before {
-    background: radial-gradient(ellipse at 68% 28%, rgba(255,221,158,.62), transparent 24%), radial-gradient(ellipse at 22% 78%, rgba(154,69,34,.5), transparent 32%), linear-gradient(125deg, #3e1f1b, #9a6340 48%, #242222);
+    background-image:
+        url("https://img.youtube.com/vi/GR0dWYCrK4c/maxresdefault.jpg"),
+        url("https://img.youtube.com/vi/GR0dWYCrK4c/hqdefault.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
+
+/* 02 – Hody Rohatec 2026 */
 .promo-art-hody-two::before {
-    background: radial-gradient(ellipse at 30% 34%, rgba(246,211,149,.55), transparent 24%), radial-gradient(ellipse at 78% 72%, rgba(166,60,67,.62), transparent 28%), linear-gradient(135deg, #192e31, #8b5a4b 52%, #19191b);
+    background-image:
+        url("https://img.youtube.com/vi/69SE4GREfg4/maxresdefault.jpg"),
+        url("https://img.youtube.com/vi/69SE4GREfg4/hqdefault.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
+
+/* 03 – Offroad centrum */
 .promo-art-offroad::before {
-    background: radial-gradient(ellipse at 70% 30%, rgba(195,202,160,.45), transparent 24%), radial-gradient(ellipse at 28% 82%, rgba(92,105,73,.65), transparent 35%), linear-gradient(130deg, #18221b, #485344 48%, #181b17);
+    background-image:
+        url("https://img.youtube.com/vi/XnzrPyCiWTU/maxresdefault.jpg"),
+        url("https://img.youtube.com/vi/XnzrPyCiWTU/hqdefault.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
+
+/* 04 – Hody Vracov 2026 */
 .promo-art-concert::before {
-    background: radial-gradient(ellipse at 50% 20%, rgba(255,93,131,.58), transparent 25%), radial-gradient(ellipse at 78% 65%, rgba(69,87,187,.62), transparent 30%), linear-gradient(130deg, #171327, #3f294e 48%, #11111b);
+    background-image:
+        url("https://img.youtube.com/vi/urd98J352SM/maxresdefault.jpg"),
+        url("https://img.youtube.com/vi/urd98J352SM/hqdefault.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
 }
 .promo-card-index, .promo-card-format {
     position: absolute; z-index: 2; color: rgba(255,255,255,.72);
