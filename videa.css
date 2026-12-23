@@ -1568,3 +1568,18 @@ html.video-story-snap-active {
         scroll-snap-type: none;
     }
 }
+
+/*
+  TD-PHOTO – vypnutí nativního CSS scroll-snapu.
+  VLOŽ NA ÚPLNÝ KONEC souboru videa.css.
+  Samotné plynulé dosednutí Reels pak řídí JavaScriptový blok.
+*/
+
+html.video-story-snap-active {
+    scroll-snap-type: none !important;
+}
+
+.video-page .video-step {
+    scroll-snap-align: none !important;
+    scroll-snap-stop: normal !important;
+}
